@@ -124,7 +124,7 @@
       <p data-i18n class="dz-title">Drop a capture here</p>
       <p class="dz-sub">.pcap · .pcapng · .cap · .txt · .log · .har · .json</p>
       <button data-i18n id="browse-btn" class="btn" type="button">Choose file…</button>
-      <input id="file-input" type="file" multiple hidden>
+      <input id="file-input" type="file" multiple hidden aria-label="Choose capture files">
       <label class="dz-field" for="upload-project">
         <span data-i18n>Project</span>
         <select id="upload-project" class="input"><option data-i18n value="">Unfiled</option></select>
@@ -378,7 +378,7 @@
     local model offline — chat is unavailable. Every other feature still works.
   </div>
   <form id="chat-form" class="chat-form">
-    <textarea data-i18n-attrs="placeholder" id="chat-input" class="input chat-input" rows="2"
+    <textarea data-i18n-attrs="placeholder,aria-label" id="chat-input" class="input chat-input" rows="2" aria-label="Ask hiccup about this capture"
       placeholder="Ask about this capture, SIP, H.323…"></textarea>
     <button data-i18n id="chat-send" class="btn btn-primary" type="submit">Send</button>
   </form>
@@ -397,7 +397,7 @@
   <div class="overlay-panel palette-panel" role="dialog" aria-modal="true"
        aria-labelledby="command-palette-title">
     <h2 data-i18n id="command-palette-title" class="sr-only">Command palette</h2>
-    <input data-i18n-attrs="placeholder" id="command-palette-input" class="input palette-input" type="text"
+    <input data-i18n-attrs="placeholder,aria-label" aria-label="Command palette" id="command-palette-input" class="input palette-input" type="text"
            role="combobox" aria-expanded="true" aria-controls="command-palette-list"
            aria-autocomplete="list" autocomplete="off" spellcheck="false"
            placeholder="Type a command — theme, HMR, media, sign out…">

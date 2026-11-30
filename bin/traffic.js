@@ -52,7 +52,7 @@ if (t.cssRatio !== null) {
   console.log('     counted above as "not obviously bots" still never rendered.');
 }
 
-const days_ = Object.entries(t.byDay).sort();
+const days_ = Object.entries(t.byDay).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 if (days_.length) {
   console.log('');
   console.log('  non-bot requests per day');
