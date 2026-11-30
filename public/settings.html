@@ -99,7 +99,7 @@
           from it.</div>
       </div>
       <div class="set-row-action">
-        <select id="set-mask" class="input">
+        <select id="set-mask" class="input" aria-label="Mask caller and callee numbers">
           <option data-i18n value="">use the server default</option>
           <option data-i18n value="1">always mask</option>
           <option data-i18n value="0">never mask</option>
@@ -142,8 +142,8 @@
             only a hash. Revoke any token you no longer recognise.</div>
         </div>
         <div class="set-row-action">
-          <input class="input" id="set-token-name" type="text" maxlength="60"
-            data-i18n-attrs="placeholder" placeholder="name, e.g. laptop — Claude Code">
+          <input class="input" id="set-token-name" type="text" maxlength="60" aria-label="Token name"
+            data-i18n-attrs="placeholder,aria-label" placeholder="name, e.g. laptop — Claude Code">
           <button data-i18n class="btn btn-primary" id="set-token-create" type="button">Create token</button>
         </div>
       </div>
@@ -152,7 +152,7 @@
         <div class="set-row-text">
           <div data-i18n class="set-row-title">Copy this token now</div>
           <div data-i18n class="set-row-help">This is the only time it is shown.</div>
-          <input class="input mono" id="set-token-value" type="text" readonly>
+          <input class="input mono" id="set-token-value" type="text" readonly aria-label="New API token">
         </div>
         <div class="set-row-action">
           <button data-i18n class="btn" id="set-token-copy" type="button">Copy</button>

@@ -181,7 +181,7 @@
       <p data-i18n class="kb-dz-title">Drop vendor guides here</p>
       <p data-i18n class="kb-dz-sub">.txt · .md · .html · .ini · .cfg · .conf · .cli · .log — PDF needs an optional dependency</p>
       <button data-i18n id="kb-browse" class="btn" type="button">Choose file…</button>
-      <input id="kb-file" type="file" multiple
+      <input id="kb-file" type="file" multiple aria-label="Choose guide files"
         accept=".txt,.md,.html,.htm,.ini,.cfg,.conf,.cli,.log,.pdf" hidden>
 
       <p data-i18n class="kb-dz-or">or link to a guide hiccup does not host</p>
@@ -220,7 +220,7 @@
     <h2 data-i18n class="kb-section-title">Search the guides</h2>
     <form id="kb-search-form">
       <div class="kb-search-row">
-        <input data-i18n-attrs="placeholder" id="kb-query" class="input kb-query" type="search" autocomplete="off"
+        <input data-i18n-attrs="placeholder,aria-label" aria-label="Search your config guides" id="kb-query" class="input kb-query" type="search" autocomplete="off"
           placeholder="e.g. session-expires refresher, sip-manipulation store, coder group">
         <button data-i18n id="kb-search-btn" class="btn btn-primary" type="submit">Search</button>
       </div>
