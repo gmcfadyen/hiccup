@@ -30,6 +30,13 @@ to eyeball. **Free for individual users**; accounts required.
   proxies answering instead of the server, lifecycle and version problems, JSON-RPC
   errors, tool failures, unanswered or slow calls — each with ordered fixes and spec
   citations. Secrets (`Authorization`, API keys, cookies) are redacted on ingest.
+- **REST / HTTP-API traces** — upload a trace of two machines talking over an API (a HAR
+  export, or a pcap of plaintext HTTP/1.x). Every request/response is paired, explained in
+  plain English ("Client calls GET /v1/orders/123 … Server answered 200 with an object: …")
+  and checked: 401/403/404/405/415/422, 5xx, redirected writes, HTML where JSON was expected,
+  slow or unanswered calls, unsafe retries without an idempotency key, rate-limit and
+  deprecation headers, credentials over clear-text HTTP. Each finding carries the server's
+  own error message, ordered fixes and RFC citations.
 - **Your own config guides** — ingest vendor documentation (including PDF) and have
   advice grounded in the exact passage, cited back to you.
 
@@ -43,6 +50,7 @@ invites). Every analysis feature above is free for an individual.
 - sngrep/sipgrep text output and bare concatenated SIP messages
 - SIP over UDP and TCP; H.323 (Q.931/H.225 over TPKT) including SIP↔H.323 IWF pairing
 - Diameter over TCP (3868/3869), correlated to SIP via the charging vector
+- REST: HAR (`.har`) or a pcap with *plaintext* HTTP/1.x (browser pages, images and scripts are skipped).
 - MCP over HTTP: HAR (`.har`), JSON-RPC transcripts / client logs (`.log`, `.json`, `.jsonl`), or a
   pcap with *plaintext* HTTP/1.1. MCP over HTTPS on the wire is encrypted — see `docs/DECRYPTION.md`.
 - Vendor guides for the config KB: `.txt` `.md` `.html` `.ini` `.cfg` `.conf` `.cli`

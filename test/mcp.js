@@ -178,7 +178,7 @@ t('HTTP that is not MCP is ignored (and an HTTP-only pcap is not mistaken for MC
   assert.throws(() => analyzeCapture(conversation([
     { dir: 'c', ts: 1, text: 'GET /index.html HTTP/1.1\r\nHost: x\r\n\r\n' },
     { dir: 's', ts: 1.1, text: res(200, '<html></html>', '', 'text/html') },
-  ])), /no SIP, H\.323 or MCP/);
+  ])), /no SIP, H\.323, MCP/);
 });
 
 t('HAR export is read, with HTTP status and timing', () => {

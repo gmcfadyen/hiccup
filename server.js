@@ -3376,7 +3376,7 @@ function buildScopeText(analysis, scope) {
   } else if (scope.type === 'exchange') {
     // An MCP exchange (lib/mcptrace.js aux row): the plain-English explanation,
     // HTTP envelope, JSON-RPC messages and issues — already redacted.
-    const x = (analysis.aux || []).find((a) => a && a.id === id && a.protocol === 'mcp');
+    const x = (analysis.aux || []).find((a) => a && a.id === id && (a.protocol === 'mcp' || a.protocol === 'rest'));
     if (x) {
       const d = x.detail || {};
       obj = {
@@ -3575,6 +3575,10 @@ function buildSystemPrompt(analysis, scope, kbHits) {
     parts.push(ag.MCP_PERSONA + ' Reference exchange ids (x1, x2...), JSON-RPC ids, tool ' +
       'names and timestamps from the capture, and say plainly when the capture does not ' +
       'contain the answer.');
+  } else if (kind === 'rest') {
+    parts.push(ag.REST_PERSONA + ' Reference exchange ids (x1, x2...), HTTP methods, paths, ' +
+      'status codes and timestamps from the capture, and say plainly when the capture does ' +
+      'not contain the answer.');
   } else {
     parts.push(
       'You are hiccup, an expert SIP/SBC/H.323 engineer explaining a capture to an ' +
@@ -3590,7 +3594,7 @@ function buildSystemPrompt(analysis, scope, kbHits) {
     }
   }
   parts.push('Capture stats: ' + JSON.stringify(analysis.stats || {}));
-  if (kind !== 'mcp') {
+  if (kind !== 'mcp' && kind !== 'rest') {
     const scenario = scenarioText(analysis);
     if (scenario) parts.push(scenario);
     const indicators = indicatorsText(analysis);
@@ -3608,7 +3612,7 @@ function buildSystemPrompt(analysis, scope, kbHits) {
   parts.push(summary.join('\n'));
   const advice = adviceText(analysis);
   if (advice) parts.push(advice);
-  if (kind !== 'mcp') {
+  if (kind !== 'mcp' && kind !== 'rest') {
     const media = mediaText(analysis);
     if (media) parts.push(media);
   }
@@ -3616,11 +3620,15 @@ function buildSystemPrompt(analysis, scope, kbHits) {
     const ex = ag.mcpExchangesText(analysis, 30);
     if (ex) parts.push(ex);
   }
+  if (kind !== 'voice' && typeof ag.restExchangesText === 'function') {
+    const ex = ag.restExchangesText(analysis, 30);
+    if (ex) parts.push(ex);
+  }
   const kb = kbHitsText(kbHits);
   if (kb) parts.push(kb);
   const scopeText = buildScopeText(analysis, scope);
   if (scopeText) parts.push(scopeText);
-  if (kind === 'mcp') {
+  if (kind === 'mcp' || kind === 'rest') {
     parts.push(
       'Citation rules (strict): the ONLY citations you may give are the ones carried by ' +
       'the Advice objects listed above and the knowledge-base excerpts supplied above. ' +
@@ -3695,7 +3703,7 @@ async function handleChat(req, res, user) {
           scope.type !== 'capture')
           ? 'The user is currently focused on ' + scope.type + ' ' + String(scope.id).slice(0, 24) +
             ' in the UI — when the question says "this" or "it", that is what they mean; start there' +
-            (scope.type === 'exchange' ? ' (read it with get_mcp_exchange).' : '.')
+            (scope.type === 'exchange' ? ' (read it with get_mcp_exchange or get_rest_exchange).' : '.')
           : null;
         a = await agentMod.runAgent({
           analysis,

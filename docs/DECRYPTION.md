@@ -350,3 +350,13 @@ alerts) but not the calls. To get something it *can* diagnose, capture where it 
 
 Plaintext HTTP/1.1 only; HTTP/2 (h2c) is not decoded. Secrets (`Authorization`, cookies,
 `*token*`/`*secret*`/`*api_key*` fields) are redacted on ingest and `Mcp-Session-Id` is truncated.
+
+---
+
+## REST / HTTP APIs
+
+Same story as MCP above: HTTPS on the wire is ciphertext. For a trace of two machines talking
+to each other over an API, capture where it is plaintext: export a **HAR** from the client
+(browser devtools or an API client), or capture on the backend side of the TLS-terminating
+proxy (plain `http://`) and upload the pcap. Credentials, cookies, API-key headers and
+token/secret/password fields are redacted on ingest.
