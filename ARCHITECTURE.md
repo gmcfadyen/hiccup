@@ -3411,3 +3411,51 @@ SSE event timing is approximated by the response's timestamp. Redaction (`Author
 secret-named JSON fields, truncated `Mcp-Session-Id`) happens in the module, before anything is
 stored or quoted. Tests: `npm run test:mcp` (`test/mcp.js`, in-memory pcaps + HAR + logs).
 
+---
+
+# Wave 27 — reading REST (HTTP-API) traffic
+
+The same idea as Wave 26 for ordinary APIs between two machines.
+
+## Modules
+
+- **`lib/httpx.js`** (new, shared) — the HTTP plumbing lifted out of `mcptrace.js` unchanged:
+  secret redaction (`redactHeaders`, `redactValue`), HTTP/1.x stream framing (Content-Length /
+  chunked / close-delimited), SSE parsing, pcap -> `Exchange[]` with per-direction TCP reassembly,
+  and `harExchanges()`. `mcptrace.js` now imports it (its 18 tests are the regression guard).
+- **`lib/resttrace.js`** — `extractRest(packets, ctx)`, `sniffRestText`, `parseRestText`, and an `ISSUES`
+  table (the single source of REST knowledge: severity, why, ordered fixes, RFC citations).
+
+## Claiming traffic
+
+MCP claims any exchange whose body carries `"jsonrpc":"2.0"` or which has an `Mcp-Session-Id`; REST
+takes the rest. In a pcap, pages/images/scripts are dropped (an exchange is kept when it is JSON/XML/
+form/problem+json, carries a body, uses a write method, errors, or the client sent `Accept: ...json`;
+an unanswered request is always kept). HAR entries are filtered the same way and the skipped count is a
+warning. `parseInput` tries SIP text, then MCP, then REST (HAR).
+
+## Output
+
+One `aux` row per exchange (protocol `'rest'`) with the **same `detail` shape as an MCP exchange**
+(`kind:'exchange'`, `http`, `rpc[]` = request/response bodies, `issues`, `explain`, `latencyMs`, plus
+`endpoint` = method + path with ids collapsed to `{id}`), so the Contents pane and the exchange chat
+scope render both. Rules: 401/403/404/405/406/409/413/415/400-422/429/5xx (the server's own error
+message — problem+json, `{error:{message}}`, `errors[]` — is quoted), redirected write, HTML where an API
+was expected, invalid JSON, body without Content-Type, no response, slow (>=3s notice, >=15s warn),
+non-idempotent POST/PATCH repeated within 60s of a failure without an idempotency key, clear-text
+credentials to a non-private host, Deprecation/Sunset, rate-limit nearly exhausted, failed CORS
+preflight, truncated body; plus "endpoint mostly failing" (>=3 calls, >=half failed) and an info summary
+(status mix, p50/p95). `advisor.js` renders issues generically (`issueRule()` now backs both `mcp-problem`
+and `rest-problem`).
+
+## Surfaces
+
+`analyze.js`: REST-only capture -> scenario `rest`, a REST lamp, `stats.restExchanges`. `agent.js`:
+`captureKind()` gains `'rest'`; REST persona; tools `list_rest_exchanges` / `get_rest_exchange` (SIP tools
+hidden); `server.js` prompt/scope handling mirrors MCP. `public/app.js` treats `rest` rows like MCP rows.
+New UI strings fall back to English until `npm run i18n` is run. Tests: `npm run test:rest`.
+
+## Not done
+
+HTTP/2, TLS decryption, WebSocket/gRPC, OpenAPI conformance checking, and multi-hop correlation.
+

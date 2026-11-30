@@ -2334,7 +2334,7 @@
   /** Prefilled question + chat scope for an MCP exchange row. */
   function mcpExplainRequest(x) {
     return {
-      q: _t('Explain MCP exchange ') + str(x.id) + ' (' + str(x.summary) +
+      q: (x.protocol === 'rest' ? _t('Explain REST exchange ') : _t('Explain MCP exchange ')) + str(x.id) + ' (' + str(x.summary) +
         _t('): what is the client asking for, what came back, and is anything wrong?'),
       scope: { type: 'exchange', id: x.id },
     };
@@ -2350,7 +2350,7 @@
         { type: 'message', id: row.id });
       return;
     }
-    if (row && row.obj && row.obj.protocol === 'mcp') {
+    if (row && row.obj && (row.obj.protocol === 'mcp' || row.obj.protocol === 'rest')) {
       var mx = mcpExplainRequest(row.obj);
       openChatPrefilled(mx.q, mx.scope);
       return;
@@ -2734,7 +2734,7 @@
         } else if (row.kind === 'media') {
           q = _t('Explain this media stream (') + row.desc + _t('). Is the loss/jitter a problem, and what would cause it?');
           scope = chatScope();
-        } else if (row.obj && row.obj.protocol === 'mcp') {
+        } else if (row.obj && (row.obj.protocol === 'mcp' || row.obj.protocol === 'rest')) {
           var mx = mcpExplainRequest(row.obj);
           q = mx.q;
           scope = mx.scope;
@@ -2793,7 +2793,7 @@
     }
 
     var x = row.obj || {};
-    if (x.protocol === 'mcp' && x.detail && x.detail.kind === 'exchange') {
+    if ((x.protocol === 'mcp' || x.protocol === 'rest') && x.detail && x.detail.kind === 'exchange') {
       renderMcpContents(panel, x);
       return;
     }
@@ -2816,7 +2816,7 @@
    */
   function renderMcpContents(panel, x) {
     var d = x.detail || {};
-    panel.appendChild(el('h4', 'ptree-title', _t('MCP exchange')));
+    panel.appendChild(el('h4', 'ptree-title', x.protocol === 'rest' ? _t('REST exchange') : _t('MCP exchange')));
 
     var lines = arr(d.explain);
     if (lines.length) {
@@ -4446,8 +4446,13 @@
           input.placeholder = isMcp ? _t('Ask about this MCP trace: tool calls, sessions, errors\u2026')
             : _t('Ask about this capture, SIP, H.323\u2026');
         }
+        var isRest = !!(state.analysis && state.analysis.scenario && state.analysis.scenario.primary === 'rest');
+        if (input && isRest) input.placeholder = _t('Ask about this REST trace: endpoints, status codes, errors…');
         if (!hist.length && !state.chatBusy) {
-          if (isMcp) {
+          if (isRest) {
+            emptyNote(box, _t('Ask about this REST trace or about HTTP APIs in general.'),
+              _t('Try: "why did the 401 happen?" · "which endpoints are failing?" · "what is slow?"'));
+          } else if (isMcp) {
             emptyNote(box, _t('Ask about this MCP trace or about MCP in general.'),
               _t('Try: "why did the last call fail?" \u00b7 "what does isError mean?" \u00b7 "which tool calls failed, and why?"'));
           } else {
