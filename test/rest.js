@@ -139,6 +139,17 @@ t('credentials: redacted everywhere; cleartext to a public host is flagged, to a
   assert.ok(!codes(m(PRIV)).includes('rest-cleartext-credentials'));
 });
 
+t('form-encoded bodies and URL query secrets are redacted too', () => {
+  const a = analyzeCapture(conversation([
+    { dir: 'c', ts: 1, text: req('POST /oauth2/token', 'grant_type=client_credentials&client_id=app&client_secret=FORM-SECRET-1', 'Accept: application/json\r\n').replace('application/json\r\nContent-Length', 'application/x-www-form-urlencoded\r\nContent-Length') },
+    { dir: 's', ts: 1.1, text: res(200, JSON.stringify({ access_token: 'RESP-TOKEN-2' })) },
+    { dir: 'c', ts: 2, text: req('GET /v1/me?access_token=QUERY-TOKEN-3&x=1') },
+    { dir: 's', ts: 2.1, text: res(200, '{}') },
+  ], PRIV));
+  assert.ok(!/FORM-SECRET-1|RESP-TOKEN-2|QUERY-TOKEN-3/.test(JSON.stringify(a)), 'secret leaked');
+  assert.ok(/client_secret=REDACTED/.test(JSON.stringify(a)));
+});
+
 t('MCP traffic is left to the MCP analyser (no REST rows for it)', () => {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
   const a = analyzeCapture(conversation([
